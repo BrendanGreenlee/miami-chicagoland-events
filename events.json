@@ -1,0 +1,44 @@
+{
+  "source": "https://events.lakeshore.technology",
+  "generated_at": "2026-12-25T22:42:27+00:00",
+  "discovered_event_ids": [
+    2
+  ],
+  "upcoming": [
+    {
+      "id": 2,
+      "title": "Game Watch: Miami at Toledo",
+      "slug": "game-watch-miami-at-toledo",
+      "url": "https://events.lakeshore.technology/event/2/game-watch-miami-at-toledo",
+      "status": "LIVE",
+      "lifecycle_status": "UPCOMING",
+      "start_at": "2027-01-05T23:30:00.000000Z",
+      "end_at": "2027-01-06T02:30:00.000000Z",
+      "timezone": "America/Chicago",
+      "category": "OTHER",
+      "cover_image": "https://events.lakeshore.technology/storage/event_cover/bp12-CTel7.jpg",
+      "seo_title": "Game Watch: Miami at Toledo — Jan 5 at Burton Place, Chicago",
+      "maps_url": null,
+      "address": null,
+      "location": null,
+      "products": [
+        {
+          "title": "Free RSVP",
+          "price": 0,
+          "currency": "USD",
+          "sold_out": false,
+          "type": "FREE"
+        }
+      ],
+      "description_preview": "### Game Watch: Miami at Toledo 🏀 **Miami RedHawks hit the road — watch every minute with us at B...",
+      "organizer_name": "Miami University Chicagoland Alumni",
+      "occurrences": [
+        {
+          "start_at": "2027-01-05T23:30:00.000000Z",
+          "end_at": "2027-01-06T02:30:00.000000Z"
+        }
+      ]
+    }
+  ],
+  "past": []
+}

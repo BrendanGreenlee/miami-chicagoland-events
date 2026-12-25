@@ -1,0 +1,38 @@
+name: Refresh events snapshot
+
+# Pulls the live public Hi.Events data (events.lakeshore.technology),
+# renders events.json + index.html, and commits the snapshot so GitHub
+# Pages stays current. No secrets required: all endpoints are public.
+
+on:
+  schedule:
+    - cron: "0 * * * *" # hourly
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build snapshot from Hi.Events
+        run: python3 scripts/build.py
+
+      - name: Commit snapshot (if changed)
+        run: |
+          git config user.name "events-refresh-bot"
+          git config user.email "greenleebt@gmail.com"
+          if git diff --quiet -- events.json index.html; then
+            echo "No changes since last refresh."
+            exit 0
+          fi
+          git add events.json index.html
+          git commit -m "refresh: events snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
