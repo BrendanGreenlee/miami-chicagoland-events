@@ -68,6 +68,36 @@ def discover_event_ids():
     return ids
 
 
+def plain_description(markdown, limit=320):
+    """Markdown -> compact plain text: drop headings, keep bullets, collapse."""
+    if not markdown:
+        return ""
+    lines_out = []
+    for line in markdown.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("#"):
+            continue  # headings duplicate the title
+        if s.startswith("-") or s.startswith("* "):
+            s = "• " + re.sub(r"^[-*]\s*", "", s)
+        s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)  # bold
+        s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)  # links
+        s = re.sub(r"[*_`]", "", s)
+        lines_out.append(s)
+    text = " "
+    text = " ".join(lines_out).strip()
+    if len(text) > limit:
+        text = text[:limit].rsplit(" ", 1)[0] + "…"
+    return text
+
+
+def strip_leading_heading(text):
+    if not text:
+        return ""
+    return re.sub(r"^\s*#{1,6}\s+[^\n]+\n?", "", text, count=1).strip()
+
+
 def normalize(raw):
     loc = (raw.get("location_settings") or {})
     settings = raw.get("settings") or {}
@@ -107,6 +137,7 @@ def normalize(raw):
         "address": (loc.get("location_details") or {}).get("address"),
         "location": loc.get("location"),
         "products": products,
+        "description": raw.get("description"),
         "description_preview": raw.get("description_preview"),
         "organizer_name": (raw.get("organizer") or {}).get("name"),
         "occurrences": [
@@ -130,9 +161,10 @@ def product_line(products, currency):
     if not products:
         return None
     main = products[0]
+    title = main["title"] or ""
     if main["price"] == 0:
-        return f"{html.escape(main['title'] or 'Free')} &middot; Free"
-    return f"{html.escape(main['title'])} &middot; ${main['price']:.0f} {currency}"
+        return html.escape(title or "Free")
+    return f"{html.escape(title)} &middot; ${main['price']:.0f} {currency}"
 
 
 def render_page(events, generated_at):
@@ -141,8 +173,8 @@ def render_page(events, generated_at):
     for ev in events:
         start = fmt_date(ev["start_at"], ev["timezone"])
         end = fmt_date(ev["end_at"], ev["timezone"])
-        desc_src = ev.get("description_preview") or ""
-        desc = re.sub(r"[*_#`>\[\]()!]", "", desc_src).strip()
+        desc_src = plain_description(ev.get("description") or ("" if ev.get("description_preview") is None else re.sub(r"^\s*#{1,6}[^\n]*", "", ev.get("description_preview") or "")))
+        desc = desc_src.strip()
         if len(desc) > 220:
             desc = desc[:220].rsplit(" ", 1)[0] + "…"
         when = ""
@@ -231,6 +263,23 @@ footer a {{ color:var(--muted); }}
 """
 
 
+def verify_image(url):
+    """Return True only if the URL actually serves image bytes.
+
+    The self-hosted Hi.Events /storage/* URLs can 404 even though the API
+    lists them; never ship a broken cover to the page.
+    """
+    if not url:
+        return False
+    try:
+        req = urllib.request.Request(url, headers=UA, method="HEAD")
+        with urllib.request.urlopen(req, timeout=15) as r:
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            return r.status == 200 and ctype.startswith("image/")
+    except Exception:
+        return False
+
+
 def main():
     ids = discover_event_ids()
     if not ids:
@@ -238,7 +287,10 @@ def main():
     events = []
     for evt_id in sorted(ids):
         raw = fetch_json(f"/api/public/events/{evt_id}")
-        events.append(normalize(raw["data"]))
+        evt = normalize(raw["data"])
+        if evt["cover_image"] and not verify_image(evt["cover_image"]):
+            evt["cover_image_unavailable"] = evt.pop("cover_image")
+        events.append(evt)
     cutoff = datetime.now(timezone.utc) - timedelta(hours=6)
     live = [e for e in events if e["status"] == "LIVE"]
     upcoming, past = [], []
