@@ -1,6 +1,6 @@
 {
   "source": "https://events.lakeshore.technology",
-  "generated_at": "2026-12-25T22:42:50+00:00",
+  "generated_at": "2026-12-25T22:52:55+00:00",
   "discovered_event_ids": [
     2
   ],
@@ -16,7 +16,6 @@
       "end_at": "2027-01-06T02:30:00.000000Z",
       "timezone": "America/Chicago",
       "category": "OTHER",
-      "cover_image": "https://events.lakeshore.technology/storage/event_cover/bp12-CTel7.jpg",
       "seo_title": "Game Watch: Miami at Toledo — Jan 5 at Burton Place, Chicago",
       "maps_url": null,
       "address": null,
@@ -30,6 +29,7 @@
           "type": "FREE"
         }
       ],
+      "description": "### Game Watch: Miami at Toledo 🏀\n\n**Miami RedHawks hit the road — watch every minute with us at Burton Place!**\n\n- 🗓 **Tuesday, January 5, 2027**\n- 🕕 **6:00 PM CT tip-off** (5:30 PM doors) — we'll have the game on the big screens through the final horn\n- 📍 **Burton Place**, 1447 N. Wells St., Old Town, Chicago (open 5 PM–2 AM)\n- 🍹 **Drink specials** for the alumni group all game long\n- 🎟 Free entry — everyone is welcome: alumni, family, friends, and Miami fans of all vintages\n\n**The matchup:** Miami at Toledo, MAC conference play, 7:00 PM ET / 6:00 PM CT tip on ESPN+.\n\nOld Town is where Miami turns out in Chicago — grab a seat, a cold one, and cheer the RedHawks with us!\n\n*Photo: Burton Place (burtonplacechi.com)*",
       "description_preview": "### Game Watch: Miami at Toledo 🏀 **Miami RedHawks hit the road — watch every minute with us at B...",
       "organizer_name": "Miami University Chicagoland Alumni",
       "occurrences": [
@@ -37,7 +37,8 @@
           "start_at": "2027-01-05T23:30:00.000000Z",
           "end_at": "2027-01-06T02:30:00.000000Z"
         }
-      ]
+      ],
+      "cover_image_unavailable": "https://events.lakeshore.technology/storage/event_cover/bp12-CTel7.jpg"
     }
   ],
   "past": []
