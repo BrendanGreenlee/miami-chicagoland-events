@@ -1,38 +1,34 @@
 name: Refresh events snapshot
 
-# Pulls the live public Hi.Events data (events.lakeshore.technology),
-# renders events.json + index.html, and commits the snapshot so GitHub
-# Pages stays current. No secrets required: all endpoints are public.
-
 on:
   schedule:
-    - cron: "0 * * * *" # hourly
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: refresh-snapshot
-  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Build snapshot from Hi.Events
         run: python3 scripts/build.py
-
-      - name: Commit snapshot (if changed)
+      - name: Publish to Host Repo
+        env:
+          GH_PAGES_TOKEN: ${{ secrets.GH_PAGES_TOKEN }}
         run: |
+          git clone https://x-access-token:${GH_PAGES_TOKEN}@github.com/BrendanGreenlee/MiamiAlumniChicagolandBusinessDirectory.git host
+          mkdir -p host/events
+          cp events.json host/events/miami.json
+          cd host
           git config user.name "events-refresh-bot"
           git config user.email "greenleebt@gmail.com"
-          if git diff --quiet -- events.json index.html; then
-            echo "No changes since last refresh."
+          git add events/miami.json
+          if git diff --cached --quiet; then
+            echo "No changes."
             exit 0
           fi
-          git add events.json index.html
           git commit -m "refresh: events snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
